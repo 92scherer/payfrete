@@ -869,10 +869,10 @@
 
 
   <!-- =====================================================================
-       MODAL 2: + NOVO GASTO
+       MODAL 2: + NOVO GASTO (COM MEI E SERVIÇOS FINANCEIROS)
        ===================================================================== -->
   <div id="expenseModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-sm p-0 sm:p-4 overflow-y-auto">
-    <div class="w-full max-w-lg bg-white border-t sm:border border-slate-200 rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 animate-slide-up shadow-2xl">
+    <div class="w-full max-w-lg bg-white border-t sm:border border-slate-200 rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 animate-slide-up shadow-2xl max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between mb-4">
         <div class="flex items-center gap-2.5">
           <div class="w-10 h-10 rounded-xl bg-red-50 text-red-500 flex items-center justify-center">
@@ -912,7 +912,17 @@
               Alimentação
             </button>
 
-            <button type="button" onclick="selectExpenseCategory('Outros')" data-cat="Outros" class="cat-btn col-span-2 flex flex-row items-center justify-center gap-2 p-3 rounded-2xl bg-slate-50 border border-slate-200 text-slate-600 text-xs font-bold transition-all">
+            <button type="button" onclick="selectExpenseCategory('MEI')" data-cat="MEI" class="cat-btn flex flex-col items-center justify-center gap-1.5 p-3 rounded-2xl bg-slate-50 border border-slate-200 text-slate-600 text-xs font-bold transition-all">
+              <i data-lucide="badge-check" class="w-5 h-5 text-emerald-600"></i>
+              MEI
+            </button>
+
+            <button type="button" onclick="selectExpenseCategory('Serviços Financeiros (Contador, NF)')" data-cat="Serviços Financeiros (Contador, NF)" class="cat-btn flex flex-col items-center justify-center gap-1 p-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-slate-600 text-[11px] leading-tight font-bold transition-all text-center">
+              <i data-lucide="file-spreadsheet" class="w-5 h-5 text-indigo-500 shrink-0"></i>
+              <span>Serviços Fin. (Contador, NF)</span>
+            </button>
+
+            <button type="button" onclick="selectExpenseCategory('Outros')" data-cat="Outros" class="cat-btn col-span-3 flex flex-row items-center justify-center gap-2 p-3 rounded-2xl bg-slate-50 border border-slate-200 text-slate-600 text-xs font-bold transition-all">
               <i data-lucide="receipt" class="w-5 h-5 text-purple-500"></i>
               Ajudante / Outros
             </button>
@@ -940,7 +950,7 @@
             <input
               type="text"
               id="expenseNote"
-              placeholder="Ex: Diesel Posto BR"
+              placeholder="Ex: DAS MEI / Emissão NF"
               class="w-full bg-slate-50 border border-slate-200 focus:border-red-500 focus:bg-white rounded-2xl px-3.5 py-3 text-sm font-medium text-slate-900 placeholder-slate-400 outline-none"
             />
           </div>
@@ -2058,6 +2068,8 @@
         case 'Manutenção': return { icon: 'wrench', colorClass: 'text-amber-600 bg-amber-50 border-amber-200' };
         case 'Pedágio': return { icon: 'ticket', colorClass: 'text-sky-600 bg-sky-50 border-sky-200' };
         case 'Alimentação': return { icon: 'utensils', colorClass: 'text-orange-600 bg-orange-50 border-orange-200' };
+        case 'MEI': return { icon: 'badge-check', colorClass: 'text-emerald-700 bg-emerald-50 border-emerald-200' };
+        case 'Serviços Financeiros (Contador, NF)': return { icon: 'file-spreadsheet', colorClass: 'text-indigo-600 bg-indigo-50 border-indigo-200' };
         default: return { icon: 'receipt', colorClass: 'text-purple-600 bg-purple-50 border-purple-200' };
       }
     }
