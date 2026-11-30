@@ -381,7 +381,7 @@
 
         <div class="text-left mb-4">
           <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
-            1. Chave Pix (Copia e Cola)
+1. Chave Pix (Copia e Cola)
           </label>
           <textarea
             id="pixKeyBox"
@@ -609,6 +609,31 @@
               </p>
             </div>
           </div>
+        </div>
+
+        <!-- CARD CONTROLE COMBUSTÍVEL / KM -->
+        <div class="rounded-2xl bg-slate-50 border border-slate-200 px-4 py-3.5 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+              <i data-lucide="fuel" class="w-5 h-5"></i>
+            </div>
+            <div class="min-w-0">
+              <p class="text-[11px] text-slate-500 font-bold uppercase tracking-wider">Consumo Combustível / KM</p>
+              <p id="fuelConsumptionSummary" class="text-sm sm:text-base font-black text-slate-900 tabular-nums truncate">
+                Sem abastecimentos com KM
+              </p>
+              <p id="fuelLastOdometerInfo" class="text-[11px] text-slate-500 font-medium truncate mt-0.5">
+                Registre o KM atual e litros no botão Novo Gasto
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onclick="openFuelExpenseModal()"
+            class="px-3 py-2 rounded-xl bg-white hover:bg-amber-50 border border-slate-200 text-[11px] font-extrabold text-slate-800 shrink-0 transition-colors"
+          >
+            + Abastecer
+          </button>
         </div>
       </section>
 
@@ -869,7 +894,7 @@
 
 
   <!-- =====================================================================
-       MODAL 2: + NOVO GASTO (COM MEI E SERVIÇOS FINANCEIROS)
+       MODAL 2: + NOVO GASTO (COM CONTROLE COMBUSTÍVEL / KM, MEI E SERVIÇOS FIN.)
        ===================================================================== -->
   <div id="expenseModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-sm p-0 sm:p-4 overflow-y-auto">
     <div class="w-full max-w-lg bg-white border-t sm:border border-slate-200 rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 animate-slide-up shadow-2xl max-h-[92vh] overflow-y-auto">
@@ -944,13 +969,60 @@
           />
         </div>
 
+        <!-- BLOCO DE CONTROLE COMBUSTÍVEL / KM (EXIBIDO QUANDO CATEGORIA = COMBUSTÍVEL) -->
+        <div id="fuelControlBox" class="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-800 flex items-center gap-1.5">
+              <i data-lucide="gauge" class="w-3.5 h-3.5"></i>
+              Controle Combustível / KM
+            </span>
+            <span id="lastFuelRefBadge" class="text-[10px] font-bold text-amber-800 bg-amber-100 px-2 py-0.5 rounded-full">
+              1º registro de KM
+            </span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="fuelOdometerKm" class="block text-xs font-bold text-slate-700 mb-1">KM Atual (Painel)</label>
+              <input
+                type="number"
+                id="fuelOdometerKm"
+                step="0.1"
+                min="0"
+                inputmode="decimal"
+                oninput="updateFuelPreview()"
+                placeholder="Ex: 145230"
+                class="w-full bg-white border border-amber-300 focus:border-amber-500 rounded-xl px-3 py-2.5 text-sm font-black text-slate-900 placeholder-slate-400 outline-none tabular-nums"
+              />
+            </div>
+
+            <div>
+              <label for="fuelLiters" class="block text-xs font-bold text-slate-700 mb-1">Litros Colocados (L)</label>
+              <input
+                type="number"
+                id="fuelLiters"
+                step="0.01"
+                min="0"
+                inputmode="decimal"
+                oninput="updateFuelPreview()"
+                placeholder="Ex: 40,5"
+                class="w-full bg-white border border-amber-300 focus:border-amber-500 rounded-xl px-3 py-2.5 text-sm font-black text-slate-900 placeholder-slate-400 outline-none tabular-nums"
+              />
+            </div>
+          </div>
+
+          <!-- Prévia do cálculo automático entre o abastecimento anterior e o atual -->
+          <div id="fuelPreviewBanner" class="hidden p-2.5 rounded-xl bg-white border border-amber-300 text-xs text-slate-800 font-semibold leading-snug">
+          </div>
+        </div>
+
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label for="expenseNote" class="block text-xs font-bold text-slate-700 mb-1.5">Observação (opcional)</label>
             <input
               type="text"
               id="expenseNote"
-              placeholder="Ex: DAS MEI / Emissão NF"
+              placeholder="Ex: Posto Shell / Diesel S10"
               class="w-full bg-slate-50 border border-slate-200 focus:border-red-500 focus:bg-white rounded-2xl px-3.5 py-3 text-sm font-medium text-slate-900 placeholder-slate-400 outline-none"
             />
           </div>
@@ -1036,7 +1108,7 @@
 
 
   <!-- =====================================================================
-       LÓGICA COMPLETA: PWA + NUVEM GOOGLE DRIVE + OFFLINE + WHATSAPP PIX + ADMIN
+       LÓGICA COMPLETA: PWA + NUVEM GOOGLE DRIVE + OFFLINE + WHATSAPP PIX + ADMIN + COMBUSTÍVEL/KM
        ===================================================================== -->
   <script>
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycby7snlAf-VJAc9M3fgnXQhqP2ezTUOKP4t5NMWKhAWjpmSeuGh7-gALYpOWjKUxnhNR/exec";
@@ -1944,6 +2016,68 @@
       });
     }
 
+    // =========================================================================
+    // CONTROLE DE COMBUSTÍVEL / KM (CÁLCULO AUTOMÁTICO ENTRE ABASTECIMENTOS)
+    // =========================================================================
+    function getLastFuelingRecord() {
+      const fuelings = transactions
+        .filter(t => t.type === 'expense' && t.category === 'Combustível' && Number(t.odometerKm) > 0)
+        .sort((a, b) => {
+          if (b.date !== a.date) return b.date.localeCompare(a.date);
+          return (b.createdAt || 0) - (a.createdAt || 0);
+        });
+      return fuelings.length > 0 ? fuelings[0] : null;
+    }
+
+    function prepareFuelModalState() {
+      const lastFuel = getLastFuelingRecord();
+      const refBadge = document.getElementById('lastFuelRefBadge');
+      const previewBanner = document.getElementById('fuelPreviewBanner');
+      if (!refBadge) return;
+
+      if (lastFuel) {
+        const lastKmFmt = Number(lastFuel.odometerKm).toLocaleString('pt-BR');
+        const lastLitersText = Number(lastFuel.liters) > 0 ? ` (${Number(lastFuel.liters).toLocaleString('pt-BR')}L)` : '';
+        refBadge.textContent = `Último: ${lastKmFmt} km${lastLitersText}`;
+      } else {
+        refBadge.textContent = '1º registro de KM';
+      }
+      if (previewBanner) previewBanner.classList.add('hidden');
+    }
+
+    function updateFuelPreview() {
+      const currentOdo = parseFloat(document.getElementById('fuelOdometerKm')?.value);
+      const previewBanner = document.getElementById('fuelPreviewBanner');
+      if (!previewBanner) return;
+
+      const lastFuel = getLastFuelingRecord();
+      if (!lastFuel || !currentOdo || currentOdo <= Number(lastFuel.odometerKm)) {
+        previewBanner.classList.add('hidden');
+        return;
+      }
+
+      const kmDriven = Number((currentOdo - Number(lastFuel.odometerKm)).toFixed(1));
+      const prevLiters = Number(lastFuel.liters || 0);
+
+      if (prevLiters > 0) {
+        const avgKmPerLiter = (kmDriven / prevLiters).toFixed(2).replace('.', ',');
+        previewBanner.innerHTML =
+          `🛣️ Você rodou <strong class="text-slate-950">${kmDriven.toLocaleString('pt-BR')} km</strong> com os ` +
+          `<strong class="text-slate-950">${prevLiters.toLocaleString('pt-BR')}L</strong> do abastecimento anterior ` +
+          `(<span class="text-[#008A36] font-black">${avgKmPerLiter} km/L</span>).`;
+      } else {
+        previewBanner.innerHTML =
+          `🛣️ Você rodou <strong class="text-slate-950">${kmDriven.toLocaleString('pt-BR')} km</strong> desde o último abastecimento (${Number(lastFuel.odometerKm).toLocaleString('pt-BR')} km).`;
+      }
+
+      previewBanner.classList.remove('hidden');
+    }
+
+    function openFuelExpenseModal() {
+      openModal('expense');
+      selectExpenseCategory('Combustível');
+    }
+
     function handleSaveExpense(event) {
       event.preventDefault();
       const amount = parseFloat(document.getElementById('expenseAmount').value);
@@ -1953,13 +2087,43 @@
 
       if (!amount || amount <= 0 || !date) return;
 
+      let odometerKm = 0;
+      let liters = 0;
+      let kmDrivenSinceLast = 0;
+      let kmPerLiter = 0;
+      let finalDescription = note || category;
+
+      if (category === 'Combustível') {
+        odometerKm = parseFloat(document.getElementById('fuelOdometerKm').value) || 0;
+        liters = parseFloat(document.getElementById('fuelLiters').value) || 0;
+
+        const lastFuel = getLastFuelingRecord();
+        if (lastFuel && odometerKm > Number(lastFuel.odometerKm)) {
+          kmDrivenSinceLast = Number((odometerKm - Number(lastFuel.odometerKm)).toFixed(1));
+          const prevLiters = Number(lastFuel.liters || 0);
+          if (prevLiters > 0) {
+            kmPerLiter = Number((kmDrivenSinceLast / prevLiters).toFixed(2));
+          }
+        }
+
+        if (!note) {
+          const parts = ['Combustível'];
+          if (liters > 0) parts.push(`${liters.toLocaleString('pt-BR')}L`);
+          if (odometerKm > 0) parts.push(`KM ${odometerKm.toLocaleString('pt-BR')}`);
+          finalDescription = parts.join(' • ');
+        }
+      }
+
       const tx = {
         id: 'tx_' + Date.now(),
         type: 'expense',
         amount,
-        description: note || category,
+        description: finalDescription,
         category,
-        km: 0,
+        km: kmDrivenSinceLast,
+        odometerKm,
+        liters,
+        kmPerLiter,
         date,
         createdAt: Date.now()
       };
@@ -1968,7 +2132,13 @@
       saveLocalCache(currentDriver.plate);
       closeModal('expense');
       renderApp();
-      showToast(`Gasto de ${formatBRL(amount)} salvo!`, 'error');
+
+      if (category === 'Combustível' && kmDrivenSinceLast > 0) {
+        const avgMsg = kmPerLiter > 0 ? ` (${String(kmPerLiter).replace('.', ',')} km/L)` : '';
+        showToast(`Abastecimento salvo! Rodou ${kmDrivenSinceLast} km${avgMsg}.`, 'success');
+      } else {
+        showToast(`Gasto de ${formatBRL(amount)} salvo!`, 'error');
+      }
 
       pushCloudTask({
         action: 'addTransaction',
@@ -2074,6 +2244,68 @@
       }
     }
 
+    function updateFuelDashboardCard() {
+      const summaryEl = document.getElementById('fuelConsumptionSummary');
+      const infoEl = document.getElementById('fuelLastOdometerInfo');
+      if (!summaryEl || !infoEl) return;
+
+      const fuelingsWithOdo = transactions
+        .filter(t => t.type === 'expense' && t.category === 'Combustível' && Number(t.odometerKm) > 0)
+        .sort((a, b) => {
+          if (a.date !== b.date) return a.date.localeCompare(b.date);
+          return (a.createdAt || 0) - (b.createdAt || 0);
+        });
+
+      if (fuelingsWithOdo.length === 0) {
+        summaryEl.textContent = 'Sem abastecimentos com KM';
+        infoEl.textContent = 'Informe o KM atual e litros no botão Novo Gasto';
+        return;
+      }
+
+      const lastRecord = fuelingsWithOdo[fuelingsWithOdo.length - 1];
+      const lastOdoFmt = Number(lastRecord.odometerKm).toLocaleString('pt-BR');
+      const lastLitersFmt = Number(lastRecord.liters) > 0 ? ` • ${Number(lastRecord.liters).toLocaleString('pt-BR')}L colocados` : '';
+
+      if (fuelingsWithOdo.length === 1) {
+        summaryEl.textContent = `KM Inicial: ${lastOdoFmt} km`;
+        infoEl.textContent = `No próximo abastecimento mostraremos quantos km rodou${lastLitersFmt}`;
+        return;
+      }
+
+      let totalTrackedKm = 0;
+      let totalConsumedLiters = 0;
+      let lastLegKm = 0;
+      let lastLegAvg = 0;
+
+      for (let i = 1; i < fuelingsWithOdo.length; i++) {
+        const prev = fuelingsWithOdo[i - 1];
+        const curr = fuelingsWithOdo[i];
+        const diff = Number(curr.odometerKm) - Number(prev.odometerKm);
+        const prevL = Number(prev.liters || 0);
+
+        if (diff > 0) {
+          lastLegKm = Number(diff.toFixed(1));
+          if (prevL > 0) {
+            totalTrackedKm += diff;
+            totalConsumedLiters += prevL;
+            lastLegAvg = Number((diff / prevL).toFixed(2));
+          } else {
+            lastLegAvg = 0;
+          }
+        }
+      }
+
+      if (totalConsumedLiters > 0) {
+        const overallAvg = (totalTrackedKm / totalConsumedLiters).toFixed(2).replace('.', ',');
+        const lastAvgStr = lastLegAvg > 0 ? ` • Último: ${String(lastLegAvg).replace('.', ',')} km/L` : '';
+        summaryEl.textContent = `Média: ${overallAvg} km/L${lastAvgStr}`;
+        infoEl.textContent = `Último trecho: ${lastLegKm.toLocaleString('pt-BR')} km • Painel atual: ${lastOdoFmt} km`;
+      } else {
+        summaryEl.textContent = `Último trecho: ${lastLegKm.toLocaleString('pt-BR')} km rodados`;
+        infoEl.textContent = `Painel atual: ${lastOdoFmt} km${lastLitersFmt}`;
+      }
+    }
+
     function renderApp() {
       const filtered = getFilteredTransactions();
 
@@ -2133,6 +2365,8 @@
         document.getElementById('totalKmLabel').textContent = `${totalKm} km`;
       }
 
+      updateFuelDashboardCard();
+
       const listEl = document.getElementById('transactionsList');
       const emptyEl = document.getElementById('emptyState');
 
@@ -2146,9 +2380,23 @@
           const isRoute = item.type === 'route';
           const amountFormatted = `${isRoute ? '+' : '-'} ${formatBRL(item.amount)}`;
           const amountColor = isRoute ? 'text-[#009E3E]' : 'text-red-600';
-          const kmBadge = (isRoute && item.km > 0)
-            ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">${item.km} km</span>`
-            : '';
+
+          let extraBadges = '';
+          if (isRoute && item.km > 0) {
+            extraBadges += `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">${item.km} km</span>`;
+          }
+          if (!isRoute && item.category === 'Combustível') {
+            if (Number(item.liters) > 0) {
+              extraBadges += `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200">${Number(item.liters).toLocaleString('pt-BR')}L</span>`;
+            }
+            if (Number(item.odometerKm) > 0) {
+              extraBadges += `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200">Painel: ${Number(item.odometerKm).toLocaleString('pt-BR')} km</span>`;
+            }
+            if (Number(item.km) > 0) {
+              const avgTxt = Number(item.kmPerLiter) > 0 ? ` (${String(item.kmPerLiter).replace('.', ',')} km/L)` : '';
+              extraBadges += `<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-[#E8FFF0] text-[#008A36] border border-[#00E65B]/50">Rodou ${Number(item.km).toLocaleString('pt-BR')} km${avgTxt}</span>`;
+            }
+          }
 
           return `
             <div class="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-white border border-slate-200 hover:border-[#00C850] transition-colors">
@@ -2158,10 +2406,10 @@
                 </div>
                 <div class="min-w-0">
                   <p class="text-sm font-extrabold text-slate-900 truncate">${escapeHTML(item.description)}</p>
-                  <div class="flex items-center gap-2 mt-0.5 flex-wrap">
+                  <div class="flex items-center gap-1.5 mt-0.5 flex-wrap">
                     <span class="text-[11px] font-medium text-slate-500">${formatDateBR(item.date)}</span>
                     <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-700">${escapeHTML(item.category)}</span>
-                    ${kmBadge}
+                    ${extraBadges}
                   </div>
                 </div>
               </div>
@@ -2195,6 +2443,7 @@
         modal.classList.remove('hidden');
         modal.classList.add('flex');
       } else if (type === 'expense') {
+        selectExpenseCategory(document.getElementById('expenseCategory').value || 'Combustível');
         const modal = document.getElementById('expenseModal');
         modal.classList.remove('hidden');
         modal.classList.add('flex');
@@ -2230,6 +2479,16 @@
           btn.classList.add('bg-slate-50', 'border', 'border-slate-200', 'text-slate-600', 'font-bold');
         }
       });
+
+      const fuelBox = document.getElementById('fuelControlBox');
+      if (fuelBox) {
+        if (category === 'Combustível') {
+          fuelBox.classList.remove('hidden');
+          prepareFuelModalState();
+        } else {
+          fuelBox.classList.add('hidden');
+        }
+      }
     }
 
     function shareWhatsAppSummary() {
@@ -2261,13 +2520,16 @@
         return;
       }
 
-      const headers = ['Data', 'Tipo', 'Categoria', 'Descricao', 'KM', 'Valor_BRL'];
+      const headers = ['Data', 'Tipo', 'Categoria', 'Descricao', 'KM_Rodados', 'KM_Painel', 'Litros', 'Media_KmL', 'Valor_BRL'];
       const rows = filtered.map(item => [
         formatDateBR(item.date),
         item.type === 'route' ? 'Entrada (Frete)' : 'Saida (Gasto)',
         item.category,
         `"${String(item.description).replace(/"/g, '""')}"`,
         item.km || 0,
+        item.odometerKm || '',
+        item.liters || '',
+        item.kmPerLiter ? String(item.kmPerLiter).replace('.', ',') : '',
         (item.type === 'route' ? Number(item.amount) : -Number(item.amount)).toFixed(2).replace('.', ',')
       ]);
 
@@ -2351,7 +2613,7 @@
       toastTimeout = setTimeout(() => {
         toast.classList.add('hidden');
         toast.classList.remove('flex');
-      }, 2600);
+      }, 3000);
     }
 
     // =========================================================================
